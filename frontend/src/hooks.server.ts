@@ -48,6 +48,7 @@ function devViewer(role: string): Viewer {
 		name: `Dev ${role}`,
 		email: null,
 		username: 'dev',
+		picture: null,
 		uid: 4242,
 		role: role as Viewer['role'],
 		rights: rightsFor(role),
@@ -84,7 +85,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 				id: viewer.id!,
 				email: viewer.email,
 				username: viewer.name,
-				picture: null,
+				picture: viewer.picture ?? null,
 				isAdmin: viewer.rights.has('moderate')
 			}
 		: null;

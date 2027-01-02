@@ -13,6 +13,7 @@
 	import IconUser from '~icons/lucide/user-round';
 	import IconWifiOff from '~icons/lucide/wifi-off';
 	import IconX from '~icons/lucide/x';
+	import UserAvatar from './UserAvatar.svelte';
 	import { focusTrap } from './focusTrap.js';
 	import { m } from './paraglide/messages.js';
 	import { contentLang, localeState } from './locale.svelte.js';
@@ -36,6 +37,15 @@
 		}
 		return null;
 	});
+	const user = $derived.by(() => {
+		if (viewer.loaded) return viewer.user;
+		return serverViewer?.user ?? null;
+	});
+	const avatarFallback = $derived(
+		user?.provider === 'telegram' && user.sub
+			? `/api/me/avatar?u=${encodeURIComponent(user.sub)}`
+			: null
+	);
 	const known = $derived(shown !== null);
 	const signedIn = $derived(shown?.signedIn ?? false);
 	const isAdmin = $derived(shown?.isAdmin ?? false);
@@ -249,7 +259,11 @@
 					title={copy.profile}
 					aria-label={copy.profile}
 				>
-					<IconUser class="size-4" aria-hidden="true" />
+					<UserAvatar
+						name={user?.name ?? ''}
+						picture={user?.picture ?? null}
+						fallback={avatarFallback}
+					/>
 				</a>
 			{/if}
 			{#if isAdmin}

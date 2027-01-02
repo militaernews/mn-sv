@@ -180,4 +180,67 @@ test('a Google email only counts once Google has verified it', async () => {
 	expect(googleIdentity({ sub: '3', email: 'admin@example.com' })?.email).toBeUndefined();
 	expect(googleIdentity({ email: 'a@example.com', email_verified: true })).toBeNull();
 	expect(googleIdentity(null)).toBeNull();
+	expect(
+		googleIdentity({ sub: '4', name: 'Ada', picture: 'https://lh3.googleusercontent.com/a/ada' })
+			?.picture
+	).toBe('https://lh3.googleusercontent.com/a/ada');
+	// Only https avatars are kept.
+	expect(
+		googleIdentity({ sub: '4', name: 'Ada', picture: 'javascript:alert(1)' })?.picture
+	).toBeUndefined();
+	expect(
+		googleIdentity({ sub: '4', name: 'Ada', picture: 'http://example.com/a.jpg' })?.picture
+	).toBeUndefined();
+});
+
+test('telegram logins keep a profile photo when one is set', async () => {
+	const { createHash, createHmac } = await import('node:crypto');
+	const { verifyTelegramLogin, verifySession } = await import('#lib/server/auth/auth.js');
+	const token = 'test-bot-token';
+	const signed = (fields: Record<string, string>) => {
+		const params = new URLSearchParams(fields);
+		const check = [...params.entries()]
+			.sort(([a], [b]) => a.localeCompare(b))
+			.map(([k, v]) => `${k}=${v}`)
+			.join('\n');
+		const secret = createHash('sha256').update(token).digest();
+		params.set('hash', createHmac('sha256', secret).update(check).digest('hex'));
+		return params;
+	};
+	process.env.TELEGRAM_BOT_TOKEN = token;
+	const fresh = String(Math.floor(Date.now() / 1000));
+	const withPhoto = verifyTelegramLogin(
+		signed({
+			id: '7',
+			first_name: 'Ana',
+			photo_url: 'https://t.me/i/userpic/320/ana.jpg',
+			auth_date: fresh
+		})
+	);
+	expect(withPhoto?.picture).toBe('https://t.me/i/userpic/320/ana.jpg');
+	const withoutPhoto = verifyTelegramLogin(
+		signed({ id: '7', first_name: 'Ana', auth_date: fresh })
+	);
+	expect(withoutPhoto && 'picture' in withoutPhoto).toBe(false);
+	delete process.env.TELEGRAM_BOT_TOKEN;
+
+	process.env.SESSION_SECRET = 'secret';
+	const sign = (user: object) => {
+		const body = Buffer.from(JSON.stringify(user)).toString('base64url');
+		const signature = createHmac('sha256', 'secret').update(body).digest('base64url');
+		return `${body}.${signature}`;
+	};
+	const exp = Date.now() + 60_000;
+	const legacy = verifySession(sign({ sub: '7', name: 'Ana', provider: 'telegram', exp }));
+	expect(legacy && 'picture' in legacy).toBe(false);
+	const badPicture = verifySession(
+		sign({ sub: '7', name: 'Ana', provider: 'telegram', picture: 'data:image/png;base64,x', exp })
+	);
+	expect(badPicture).not.toBeNull();
+	expect(badPicture && 'picture' in badPicture).toBe(false);
+	const good = verifySession(
+		sign({ sub: '7', name: 'Ana', provider: 'telegram', picture: 'https://t.me/a.jpg', exp })
+	);
+	expect(good?.picture).toBe('https://t.me/a.jpg');
+	delete process.env.SESSION_SECRET;
 });

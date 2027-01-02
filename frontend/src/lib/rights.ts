@@ -57,6 +57,8 @@ export interface Viewer {
 	email: string | null;
 	/** Telegram @username, when known. */
 	username?: string | null;
+	/** Avatar URL from the login provider, when one was set. */
+	picture?: string | null;
 	/** Numeric id for usage, referrals and telemetry; 0 when unknown. */
 	uid: number;
 	role: Role;
@@ -75,6 +77,7 @@ export const ANONYMOUS: Viewer = Object.freeze({
 	name: null,
 	email: null,
 	username: null,
+	picture: null,
 	uid: 0,
 	role: 'free',
 	rights: rightsFor('free'),

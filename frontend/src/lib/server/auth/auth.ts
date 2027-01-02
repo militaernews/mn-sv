@@ -19,14 +19,30 @@ export interface AuthUser {
 	username?: string;
 	/** First name for the admin overview (Telegram always sends one). */
 	firstName?: string;
+	/** Avatar URL from Google or Telegram, when the login carried one. */
+	picture?: string;
 	exp: number;
 }
 
 const TELEGRAM_USERNAME = /^[A-Za-z0-9_]{4,32}$/;
+const MAX_PICTURE_LENGTH = 1024;
 
 /** A valid Telegram username, or undefined. */
 export function telegramUsername(value: unknown): string | undefined {
 	return typeof value === 'string' && TELEGRAM_USERNAME.test(value) ? value : undefined;
+}
+
+/** An https avatar URL from a login profile, or undefined. */
+export function profilePicture(value: unknown): string | undefined {
+	if (typeof value !== 'string') return undefined;
+	const trimmed = value.trim();
+	if (!trimmed || trimmed.length > MAX_PICTURE_LENGTH) return undefined;
+	try {
+		const url = new URL(trimmed);
+		return url.protocol === 'https:' ? url.href : undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 function secret(): string {
@@ -79,6 +95,9 @@ export function verifySession(token: string | undefined | null, now = Date.now()
 		const username = telegramUsername(user.username);
 		if (username) user.username = username;
 		else delete user.username;
+		const picture = profilePicture(user.picture);
+		if (picture) user.picture = picture;
+		else delete user.picture;
 		return user;
 	} catch {
 		return null;
@@ -154,6 +173,7 @@ export function googleIdentity(
 		given_name?: unknown;
 		email?: unknown;
 		email_verified?: unknown;
+		picture?: unknown;
 	} | null
 ): Omit<AuthUser, 'exp'> | null {
 	if (!profile || typeof profile.sub !== 'string' || !profile.sub) return null;
@@ -165,12 +185,14 @@ export function googleIdentity(
 	const firstName =
 		(typeof profile.given_name === 'string' && profile.given_name) ||
 		(name ? name.split(/\s+/)[0] : undefined);
+	const picture = profilePicture(profile.picture);
 	return {
 		sub: profile.sub,
 		name: name || email || 'Google user',
 		provider: 'google',
 		...(email ? { email } : {}),
-		...(firstName ? { firstName } : {})
+		...(firstName ? { firstName } : {}),
+		...(picture ? { picture } : {})
 	};
 }
 
@@ -203,11 +225,13 @@ export function verifyTelegramLogin(
 	if (!Number.isFinite(authDate) || Math.abs(now / 1000 - authDate) > LOGIN_MAX_AGE) return null;
 	const username = telegramUsername(params.get('username'));
 	const firstName = params.get('first_name')?.trim() || undefined;
+	const picture = profilePicture(params.get('photo_url'));
 	return {
 		sub: id,
 		name: params.get('username') || params.get('first_name') || `User ${id}`,
 		provider: 'telegram',
 		...(username ? { username } : {}),
-		...(firstName ? { firstName } : {})
+		...(firstName ? { firstName } : {}),
+		...(picture ? { picture } : {})
 	};
 }

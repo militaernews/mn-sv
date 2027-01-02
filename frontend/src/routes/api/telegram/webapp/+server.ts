@@ -1,5 +1,5 @@
 import { error, json } from '@sveltejs/kit';
-import { createSession, telegramUsername } from '#lib/server/auth/auth.js';
+import { createSession, profilePicture, telegramUsername } from '#lib/server/auth/auth.js';
 import { issueRoleAccess } from '#lib/server/auth/identity.js';
 import { rememberProfile } from '#lib/server/auth/profile.js';
 import { rightsFor } from '#lib/rights.js';
@@ -16,7 +16,7 @@ export async function POST({ request, cookies }) {
 	if (uid === null) throw error(401, 'Invalid Telegram launch data');
 
 	const params = new URLSearchParams(initData);
-	let profile: { username?: string; first_name?: string } = {};
+	let profile: { username?: string; first_name?: string; photo_url?: string } = {};
 	try {
 		profile = JSON.parse(params.get('user') ?? '{}');
 	} catch {
@@ -24,12 +24,14 @@ export async function POST({ request, cookies }) {
 	}
 	const username = telegramUsername(profile.username);
 	const firstName = profile.first_name?.trim() || undefined;
+	const picture = profilePicture(profile.photo_url);
 	const session = {
 		sub: String(uid),
 		name: profile.username || profile.first_name || `User ${uid}`,
 		provider: 'telegram' as const,
 		...(username ? { username } : {}),
-		...(firstName ? { firstName } : {})
+		...(firstName ? { firstName } : {}),
+		...(picture ? { picture } : {})
 	};
 	createSession(cookies, session);
 	const access = await issueRoleAccess(cookies, {

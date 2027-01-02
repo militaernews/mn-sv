@@ -23,6 +23,7 @@ export function viewerFrom(session: AuthUser | null, access: Access | null): Vie
 		name: session.name,
 		email: session.email ?? null,
 		username: session.username ?? null,
+		picture: session.picture ?? null,
 		uid: access?.uid ?? accountUid(session),
 		role,
 		rights: rightsFor(role),
@@ -86,14 +87,24 @@ export function hasRight(source: WithViewer, right: Right): boolean {
  * expiry. Shared by `/api/me` and the root layout data, so the header can
  * render the right button in its first paint. */
 export function viewerPayload(viewer: Viewer): {
-	user: { sub: string; name: string; provider: 'google' | 'telegram' } | null;
+	user: {
+		sub: string;
+		name: string;
+		provider: 'google' | 'telegram';
+		picture: string | null;
+	} | null;
 	role: Viewer['role'];
 	rights: Right[];
 	expires: number | null;
 } {
 	return {
 		user: viewer.signedIn
-			? { sub: viewer.sub ?? '', name: viewer.name ?? '', provider: viewer.provider! }
+			? {
+					sub: viewer.sub ?? '',
+					name: viewer.name ?? '',
+					provider: viewer.provider!,
+					picture: viewer.picture ?? null
+				}
 			: null,
 		role: viewer.role,
 		rights: RIGHT_NAMES.filter((right) => viewer.rights.has(right)),

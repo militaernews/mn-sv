@@ -8,7 +8,13 @@ import {
 	passAccount,
 	reconcilePass
 } from '#lib/server/auth/identity.js';
-import { requireRight, requireSignedIn, resolveViewer } from '#lib/server/auth/viewer.js';
+import {
+	requireRight,
+	requireSignedIn,
+	resolveViewer,
+	viewerFrom,
+	viewerPayload
+} from '#lib/server/auth/viewer.js';
 import { invalidate } from '#lib/server/core/cache.js';
 import { normalizePassExp } from '#lib/server/data/dataApi.js';
 import { ANONYMOUS } from '#lib/rights.js';
@@ -323,6 +329,38 @@ describe('resolveViewer', () => {
 		expect(late.role).toBe('free');
 		expect(late.rights.size).toBe(0);
 		expect(cookies.deleted).toContain('mn-access');
+	});
+});
+
+describe('viewer pictures', () => {
+	test('the session avatar reaches the viewer and its payload', () => {
+		const signedIn = viewerFrom(
+			{
+				sub: '42',
+				name: 'Ada',
+				provider: 'telegram',
+				picture: 'https://t.me/i/userpic/320/ada.jpg',
+				exp: Date.now() + HOUR
+			},
+			null
+		);
+		expect(signedIn.picture).toBe('https://t.me/i/userpic/320/ada.jpg');
+		expect(viewerPayload(signedIn).user).toEqual({
+			sub: '42',
+			name: 'Ada',
+			provider: 'telegram',
+			picture: 'https://t.me/i/userpic/320/ada.jpg'
+		});
+		expect(viewerPayload(ANONYMOUS).user).toBeNull();
+	});
+
+	test('a session without a picture reports null', () => {
+		const signedIn = viewerFrom(
+			{ sub: '42', name: 'Ada', provider: 'google', exp: Date.now() + HOUR },
+			null
+		);
+		expect(signedIn.picture).toBeNull();
+		expect(viewerPayload(signedIn).user?.picture).toBeNull();
 	});
 });
 

@@ -12,6 +12,7 @@ export interface ViewerUser {
 	sub: string;
 	name: string;
 	provider: 'google' | 'telegram';
+	picture?: string | null;
 }
 
 /** What `/api/me` and the root layout data carry. */

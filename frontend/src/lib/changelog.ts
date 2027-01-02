@@ -67,6 +67,11 @@ export const CHANGELOG: Release[] = [
 				scope: 'general',
 				kind: 'added',
 				text: 'The guides explain the keyboard shortcuts, which still open with ?'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The profile button in the top bar shows your Telegram or Google avatar, or your initials when there is none'
 			}
 		]
 	},
