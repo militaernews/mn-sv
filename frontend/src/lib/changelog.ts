@@ -50,6 +50,27 @@ export interface ScopeGroup {
 
 export const CHANGELOG: Release[] = [
 	{
+		date: '2027-01-02',
+		title: 'A calmer footer and changelog',
+		changes: [
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The footer no longer has a language picker; choose the language in the settings'
+			},
+			{
+				scope: 'general',
+				kind: 'fixed',
+				text: 'The changelog page no longer shows the timeline graph at the top'
+			},
+			{
+				scope: 'general',
+				kind: 'added',
+				text: 'The guides explain the keyboard shortcuts, which still open with ?'
+			}
+		]
+	},
+	{
 		date: '2027-01-01',
 		title: 'Clearer controls and smoother reading',
 		changes: [

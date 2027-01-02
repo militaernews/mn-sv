@@ -1662,8 +1662,6 @@
 	"changelogUpToDate": "Nothing new since your last visit. The latest changes are from {date}.",
 	"changelogSeen": "You know everything from here on",
 	"changelogFreshMark": "New to you",
-	"changelogTimeline": "Go to a day",
-	"changelogTimelineHint": "One bar per day with changes. Slide or click to go there.",
 	"changelogOlder": "Older day",
 	"changelogNewer": "Newer day",
 	"changelogKindLabel": "Kind of change",

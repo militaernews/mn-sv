@@ -1662,8 +1662,6 @@
 	"changelogUpToDate": "Від вашого останнього візиту нічого не змінилося. Останні зміни — {date}.",
 	"changelogSeen": "Усе, що нижче, ви вже знаєте",
 	"changelogFreshMark": "Нове для вас",
-	"changelogTimeline": "Перейти до дня",
-	"changelogTimelineHint": "Один стовпчик на кожен день зі змінами. Потягніть або натисніть, щоб перейти.",
 	"changelogOlder": "Попередній день",
 	"changelogNewer": "Наступний день",
 	"changelogKindLabel": "Вид змін",

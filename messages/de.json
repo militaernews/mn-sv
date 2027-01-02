@@ -1662,8 +1662,6 @@
 	"changelogUpToDate": "Nichts Neues seit deinem letzten Besuch. Die letzten Änderungen sind vom {date}.",
 	"changelogSeen": "Ab hier kennst du alles",
 	"changelogFreshMark": "Neu für dich",
-	"changelogTimeline": "Zu einem Tag gehen",
-	"changelogTimelineHint": "Ein Balken je Tag mit Änderungen. Schieben oder klicken, um dorthin zu springen.",
 	"changelogOlder": "Älterer Tag",
 	"changelogNewer": "Neuerer Tag",
 	"changelogKindLabel": "Art der Änderung",

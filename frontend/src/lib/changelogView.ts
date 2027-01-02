@@ -101,13 +101,3 @@ export function byScope(changes: readonly Change[]): { scope: ChangeScope; chang
 export function closestDay(dates: readonly string[], wanted: string): string | undefined {
 	return dates.find((date) => date <= wanted) ?? dates.at(-1);
 }
-
-/** Where a slider over all days may stop: only on days that have something to show. Coming
- *  from `from`, it goes on in the same direction and stays put when there is nothing left. */
-export function stopAt(filled: readonly boolean[], from: number, to: number): number {
-	const step = to < from ? -1 : 1;
-	for (let i = to; i >= 0 && i < filled.length; i += step) if (filled[i]) return i;
-	// Nothing further out: the last stop on the way there.
-	for (let i = to; i !== from && i >= 0 && i < filled.length; i -= step) if (filled[i]) return i;
-	return from;
-}

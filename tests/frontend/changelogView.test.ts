@@ -6,7 +6,6 @@ import {
 	closestDay,
 	filterLog,
 	scopeCounts,
-	stopAt,
 	tally,
 	type LogDay
 } from '#lib/changelogView.js';
@@ -94,17 +93,4 @@ describe('closestDay', () => {
 		expect(closestDay(dates, '2026-12-05')).toBe('2026-11-30'));
 	test('ends at the first entry', () => expect(closestDay(dates, '2020-01-01')).toBe('2026-11-30'));
 	test('has nothing for an empty log', () => expect(closestDay([], '2026-12-05')).toBeUndefined());
-});
-
-describe('stopAt', () => {
-	const filled = [true, false, false, true, false];
-	test('stops on a day that has something', () => expect(stopAt(filled, 0, 3)).toBe(3));
-	test('one step goes on to the next filled day', () => {
-		expect(stopAt(filled, 0, 1)).toBe(3);
-		expect(stopAt(filled, 3, 2)).toBe(0);
-	});
-	test('takes the last stop on the way when nothing lies further out', () =>
-		expect(stopAt(filled, 0, 4)).toBe(3));
-	test('stays put when there is nothing left in that direction', () =>
-		expect(stopAt(filled, 3, 4)).toBe(3));
 });

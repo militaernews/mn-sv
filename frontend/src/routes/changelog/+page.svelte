@@ -13,7 +13,6 @@
 	import IconWrench from '~icons/lucide/wrench';
 	import IconX from '~icons/lucide/x';
 	import ChangelogDay from '#lib/ChangelogDay.svelte';
-	import ChangelogTimeline from '#lib/ChangelogTimeline.svelte';
 	import EmptyState from '#lib/EmptyState.svelte';
 	import FilterChips from '#lib/FilterChips.svelte';
 	import PageHeader from '#lib/PageHeader.svelte';
@@ -120,15 +119,6 @@
 	/** Days shown in full although only some of their changes match. */
 	let whole = $state<Record<string, boolean>>({});
 
-	/** Every day for the slider, oldest first, counting only what matches. */
-	const bars = $derived.by(() => {
-		const matches = new Map(list.map((day) => [day.date, tally([day])]));
-		return data.days.toReversed().map(({ date }) => {
-			const { added = 0, fixed = 0 } = matches.get(date) ?? {};
-			return { date, added, fixed };
-		});
-	});
-
 	/** The day being read. */
 	let at = $state(untrack(() => latest));
 	$effect.pre(() => {
@@ -163,27 +153,6 @@
 		parked = window.scrollY;
 		if (settled) landed = date;
 		if (focus) day.querySelector('summary')?.focus({ preventScroll: true });
-	}
-
-	let bar = $state<HTMLElement>();
-	let timelineHeight = $state(0);
-	$effect(() => {
-		const node = bar;
-		if (!node) return;
-		const measure = () => {
-			timelineHeight = node.getBoundingClientRect().height;
-		};
-		measure();
-		const observer = new ResizeObserver(measure);
-		observer.observe(node);
-		return () => observer.disconnect();
-	});
-	/** While the slider is still part of the page, moving the page would pull it away from
-	 *  under the finger: then only its text follows, and the page moves on release. */
-	function seek(date: string, settled: boolean) {
-		const pinned = bar && bar.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top);
-		if (settled || pinned) void jump(date, { settled });
-		else at = date;
 	}
 
 	let frame = 0;
@@ -287,10 +256,7 @@
 {#key localeState.value}
 	<SeoHead title={m.changelogTitle()} description={m.changelogText()} path="/changelog" />
 
-	<PageShell
-		class="[--log-offset:calc(var(--site-header)_+_0.5rem_+_var(--timeline-height,4.5rem)_+_0.75rem)]"
-		style={timelineHeight ? `--timeline-height: ${timelineHeight}px` : ''}
-	>
+	<PageShell class="[--log-offset:calc(var(--site-header)_+_1.25rem)]">
 		<PageHeader title={m.changelogTitle()} icon={IconScroll}>
 			<!-- One line, whoever reads it, so nothing below it moves. -->
 			<div class="mt-2.5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 text-muted">
@@ -362,14 +328,6 @@
 				</div>
 			</div>
 		</PageHeader>
-
-		<ChangelogTimeline
-			bind:element={bar}
-			days={bars}
-			{at}
-			since={news.all ? since : null}
-			onseek={seek}
-		/>
 
 		<div class="mt-2 flex items-center justify-between gap-x-4 gap-y-1 text-sm text-muted">
 			<p class="flex flex-wrap gap-x-3 tabular-nums">
