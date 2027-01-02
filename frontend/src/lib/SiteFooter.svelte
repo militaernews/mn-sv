@@ -1,16 +1,8 @@
 <script lang="ts">
 	import IconSend from '~icons/lucide/send';
-	import { changeLocale, localeState } from './locale.svelte.js';
+	import { localeState } from './locale.svelte.js';
 	import { m } from './paraglide/messages.js';
-	import { locales, type Locale } from './paraglide/runtime.js';
 	import { CONTACT } from './site.js';
-
-	/** Every language in its own words, so nobody has to read the current one. */
-	const LANGUAGE_NAMES: Record<Locale, string> = {
-		de: 'Deutsch',
-		en: 'English',
-		uk: 'Українська'
-	};
 
 	const groups = $derived.by(() => {
 		void localeState.value;
@@ -48,8 +40,7 @@
 		void localeState.value;
 		return {
 			tagline: m.footerTagline(),
-			contact: m.footerContact(),
-			language: m.settingsLanguage()
+			contact: m.footerContact()
 		};
 	});
 
@@ -105,40 +96,6 @@
 					</ul>
 				</nav>
 			{/each}
-		</div>
-
-		<div
-			class="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4"
-		>
-			<div
-				class="flex min-w-0 flex-wrap items-center gap-[0.35rem]"
-				role="group"
-				aria-label={text.language}
-			>
-				<span
-					class="mr-[0.15rem] text-[0.68rem] font-extrabold tracking-[0.11em] text-strong uppercase"
-					aria-hidden="true">{text.language}</span
-				>
-				{#each locales as locale (locale)}
-					{const active = $derived(localeState.value === locale)}
-					<button
-						type="button"
-						class={[
-							'btn h-auto min-h-11 flex-none rounded-full border px-[0.75rem] text-[0.8rem] font-bold leading-[1.2] whitespace-nowrap shadow-none transition-colors motion-reduce:transition-none',
-							active
-								? 'border-[color-mix(in_srgb,var(--accent)_40%,var(--line))] bg-accent-soft text-accent hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))] hover:bg-accent-soft hover:text-accent'
-								: 'border-transparent bg-transparent text-muted hover:border-line hover:bg-transparent hover:text-strong'
-						]}
-						lang={locale}
-						aria-pressed={active}
-						onclick={() => {
-							if (!active) changeLocale(locale);
-						}}
-					>
-						{LANGUAGE_NAMES[locale]}
-					</button>
-				{/each}
-			</div>
 		</div>
 	</div>
 </footer>
