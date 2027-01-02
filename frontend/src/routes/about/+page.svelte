@@ -103,6 +103,8 @@
 						alt=""
 						width="56"
 						height="56"
+						loading="eager"
+						fetchpriority="high"
 						class="size-14 rounded-full shadow-2xl ring-4 ring-[#2ec5ff]/40"
 					/>
 					<div>

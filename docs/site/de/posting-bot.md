@@ -30,7 +30,7 @@ Der Bot arbeitet Schritt für Schritt. Für X lädt er alle Medien herunter und 
 - **Caption:** der Text unter einem Bild oder Video. Telegram erlaubt **1.024 Zeichen**. Weil der Footer dazukommt, plane mit etwa **900 Zeichen**.
 - **Album:** mehrere Medien, die zusammen gesendet werden. Der Bot wartet ein paar Sekunden, bis alle Teile da sind.
 
-![Aufbau eines Beitrags](assets/ptb-mn-post-layout.jpeg 'Aufbau eines Beitrags')
+![Aufbau eines Beitrags](assets/ptb-mn-post-layout.webp 'Aufbau eines Beitrags')
 
 > [!IMPORTANT]
 > Bei einem Album wird nur die Caption des **ersten** Mediums übersetzt und weitergegeben.

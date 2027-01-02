@@ -30,7 +30,7 @@ The bot works step by step. For X it downloads all media and uploads them again,
 - **Caption:** the text under a picture or video. Telegram allows **1,024 characters**. Because the footer is added, plan for about **900 characters**.
 - **Album:** several media sent together. The bot waits a few seconds until all parts have arrived.
 
-![Anatomy of a post](assets/ptb-mn-post-layout.jpeg 'Anatomy of a post')
+![Anatomy of a post](assets/ptb-mn-post-layout.webp 'Anatomy of a post')
 
 > [!IMPORTANT]
 > In an album, only the caption of the **first** item is translated and passed on.

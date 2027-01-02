@@ -11,6 +11,7 @@
 		width?: number | string;
 		height?: number | string;
 		loading?: 'lazy' | 'eager';
+		fetchpriority?: 'high' | 'low' | 'auto';
 		block?: boolean;
 		[key: string]: unknown;
 	}

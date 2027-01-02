@@ -201,6 +201,8 @@
 				alt=""
 				width="32"
 				height="32"
+				loading="eager"
+				fetchpriority="high"
 				class="size-8 shrink-0 rounded-full shadow-sm ring-2 ring-accent/30"
 			/>
 			<span class="truncate text-sm sm:text-base">MilitärNews</span>

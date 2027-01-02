@@ -36,6 +36,8 @@
 		alt=""
 		width="64"
 		height="64"
+		loading="eager"
+		fetchpriority="high"
 		class="relative size-[64%] rounded-full object-cover shadow-[0_0.5rem_1.25rem_-0.5rem_rgb(0_0_0/0.5)]"
 	/>
 	{#if mode === 'found'}

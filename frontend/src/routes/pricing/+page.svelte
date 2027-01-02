@@ -272,7 +272,15 @@
 				class="mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 overflow-hidden rounded-card border border-line bg-card px-[1.1rem] pt-[1.1rem] pb-0"
 			>
 				{#if tool.image}
-					<img src={tool.image} alt="" width="56" height="56" class="size-14 rounded-2xl" />
+					<img
+						src={tool.image}
+						alt=""
+						width="56"
+						height="56"
+						loading="eager"
+						fetchpriority="high"
+						class="size-14 rounded-2xl"
+					/>
 				{/if}
 				<div class="min-w-0">
 					<h2 class="text-xl font-extrabold text-strong">{tool.text[lang].name}</h2>
